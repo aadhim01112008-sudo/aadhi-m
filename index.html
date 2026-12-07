@@ -1,0 +1,305 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f6f7fb">
+  <meta name="description" content="A simple student marks and calculator mini project.">
+  <title>ScoreMate — Student Marks & Calculator</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --ink: #20233a;
+      --muted: #73778e;
+      --purple: #6c5ce7;
+      --purple-dark: #5546cb;
+      --mint: #dff8ef;
+      --line: #e9eaf2;
+      --surface: #fff;
+      --page: #f6f7fb;
+      --shadow: 0 18px 50px rgba(37, 39, 73, .08);
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background: var(--page);
+      color: var(--ink);
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      line-height: 1.5;
+    }
+    button, input { font: inherit; }
+    button { cursor: pointer; }
+    .shell { width: min(1120px, calc(100% - 40px)); margin: 0 auto; }
+    header { display: flex; align-items: center; justify-content: space-between; padding: 25px 0; }
+    .brand { display: flex; align-items: center; gap: 11px; font-size: 19px; font-weight: 800; letter-spacing: -.5px; }
+    .brand-mark { display: grid; width: 40px; height: 40px; place-items: center; color: white; background: var(--purple); border-radius: 13px; font-size: 20px; }
+    .header-note { color: var(--muted); font-size: 13px; }
+    .hero { display: flex; align-items: center; justify-content: space-between; gap: 30px; padding: 36px 0 31px; }
+    .eyebrow { color: var(--purple); font-size: 12px; font-weight: 800; letter-spacing: 1.5px; text-transform: uppercase; }
+    h1 { max-width: 650px; margin: 8px 0 10px; font-size: clamp(32px, 5vw, 48px); line-height: 1.08; letter-spacing: -2px; }
+    .hero p { max-width: 570px; margin: 0; color: var(--muted); }
+    .hero-badge { flex: 0 0 auto; display: flex; align-items: center; gap: 12px; padding: 15px 19px; background: var(--mint); border-radius: 18px; color: #267958; font-weight: 700; }
+    .hero-badge span:first-child { font-size: 25px; }
+    main { display: grid; grid-template-columns: minmax(0, 1.35fr) minmax(300px, .85fr); gap: 22px; align-items: start; padding: 10px 0 45px; }
+    .card { overflow: hidden; background: var(--surface); border: 1px solid rgba(226, 228, 238, .8); border-radius: 22px; box-shadow: var(--shadow); }
+    .card-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 15px; padding: 24px 25px 19px; }
+    .card-title { display: flex; gap: 12px; align-items: center; }
+    .icon-box { display: grid; width: 43px; height: 43px; place-items: center; border-radius: 14px; background: #f0edff; font-size: 21px; }
+    h2 { margin: 0; font-size: 19px; letter-spacing: -.4px; }
+    .subhead { margin: 3px 0 0; color: var(--muted); font-size: 12px; }
+    .pill { white-space: nowrap; padding: 7px 10px; border-radius: 999px; background: #f3f4f8; color: #62667b; font-size: 11px; font-weight: 700; }
+    .student-row { padding: 0 25px 17px; }
+    .field-label { display: block; margin-bottom: 6px; color: #565a70; font-size: 12px; font-weight: 700; }
+    input { width: 100%; min-width: 0; padding: 11px 12px; border: 1px solid var(--line); border-radius: 10px; outline: none; background: #fff; color: var(--ink); transition: border-color .2s, box-shadow .2s; }
+    input:focus { border-color: var(--purple); box-shadow: 0 0 0 3px rgba(108, 92, 231, .12); }
+    .subject-list { padding: 0 25px; }
+    .subject-header, .subject-row { display: grid; grid-template-columns: minmax(100px, 1fr) 92px 92px; gap: 12px; align-items: center; }
+    .subject-header { padding: 0 2px 8px; color: var(--muted); font-size: 11px; font-weight: 700; }
+    .subject-row { margin-bottom: 10px; }
+    .subject-name { font-size: 13px; font-weight: 700; }
+    .subject-row input { padding: 10px; text-align: center; }
+    .subject-row input::placeholder { color: #b6b8c5; }
+    .form-error { min-height: 20px; margin: 2px 25px 0; color: #c0394b; font-size: 12px; }
+    .primary-btn { display: flex; justify-content: center; align-items: center; gap: 8px; width: calc(100% - 50px); margin: 8px 25px 23px; padding: 13px; border: 0; border-radius: 12px; background: var(--purple); color: white; font-weight: 750; transition: background .2s, transform .2s; }
+    .primary-btn:hover { background: var(--purple-dark); transform: translateY(-1px); }
+    .results { display: none; margin: 0 25px 25px; padding: 18px; border: 1px solid #e8e4ff; border-radius: 15px; background: #faf9ff; }
+    .results.visible { display: block; }
+    .result-top { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding-bottom: 15px; }
+    .result-name { font-size: 14px; font-weight: 800; }
+    .grade { display: grid; min-width: 48px; height: 48px; place-items: center; border-radius: 15px; background: var(--purple); color: white; font-size: 20px; font-weight: 850; }
+    .result-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 9px; }
+    .result-stat { padding: 11px 10px; border-radius: 11px; background: white; }
+    .result-stat small { display: block; margin-bottom: 4px; color: var(--muted); font-size: 10px; }
+    .result-stat strong { font-size: 15px; }
+    .result-message { margin: 12px 0 0; color: #5c5f75; font-size: 12px; }
+    .calculator { padding-bottom: 21px; }
+    .calc-screen { margin: 0 22px 18px; padding: 15px 16px; border-radius: 14px; background: #f7f6fc; text-align: right; }
+    .calc-expression { height: 20px; color: var(--muted); font-size: 12px; overflow: hidden; }
+    .calc-display { overflow: hidden; font-size: 34px; font-weight: 750; letter-spacing: -1px; text-overflow: ellipsis; white-space: nowrap; }
+    .keypad { display: grid; grid-template-columns: repeat(4, 1fr); gap: 9px; padding: 0 22px; }
+    .key { min-height: 49px; border: 0; border-radius: 12px; background: #f3f4f8; color: var(--ink); font-size: 16px; font-weight: 650; transition: transform .12s, background .15s; }
+    .key:hover { background: #e9e8f4; }
+    .key:active { transform: scale(.96); }
+    .key.operator { background: #efedff; color: var(--purple); }
+    .key.equals { background: var(--purple); color: white; }
+    .key.clear { color: #d04c5d; background: #fff0f1; }
+    .key.zero { grid-column: span 2; }
+    .calc-hint { margin: 13px 22px 0; color: #999bad; text-align: center; font-size: 11px; }
+    footer { padding: 0 0 26px; color: #9194a7; text-align: center; font-size: 12px; }
+    @media (max-width: 800px) { main { grid-template-columns: 1fr; } .calculator { max-width: none; } }
+    @media (max-width: 520px) {
+      .shell { width: min(100% - 24px, 1120px); }
+      header { padding: 16px 0; } .header-note { display: none; }
+      .hero { display: block; padding: 28px 0 22px; } .hero-badge { width: fit-content; margin-top: 18px; }
+      main { gap: 15px; padding-top: 5px; }
+      .card-head { padding: 20px 17px 17px; } .student-row, .subject-list { padding-right: 17px; padding-left: 17px; }
+      .subject-header, .subject-row { grid-template-columns: minmax(75px, 1fr) 75px 75px; gap: 8px; }
+      .subject-name { font-size: 12px; } .subject-row input { padding: 9px 5px; }
+      .form-error { margin-right: 17px; margin-left: 17px; } .primary-btn { width: calc(100% - 34px); margin-right: 17px; margin-left: 17px; }
+      .results { margin-right: 17px; margin-left: 17px; padding: 13px; } .result-grid { gap: 6px; }
+      .result-stat { padding: 9px 7px; } .result-stat strong { font-size: 13px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="shell">
+    <header>
+      <div class="brand"><span class="brand-mark" aria-hidden="true">S</span> ScoreMate</div>
+      <div class="header-note">A simple student toolkit</div>
+    </header>
+
+    <section class="hero" aria-labelledby="page-title">
+      <div>
+        <div class="eyebrow">Your mini project</div>
+        <h1 id="page-title">Make every mark count.</h1>
+        <p>Check your subject scores, discover your grade, and solve quick calculations — all in one place.</p>
+      </div>
+      <div class="hero-badge"><span aria-hidden="true">✦</span><span>Study smarter, one step at a time</span></div>
+    </section>
+
+    <main>
+      <section class="card" aria-labelledby="marks-title">
+        <div class="card-head">
+          <div class="card-title">
+            <div class="icon-box" aria-hidden="true">📚</div>
+            <div><h2 id="marks-title">Student marks</h2><p class="subhead">Enter marks for each subject</p></div>
+          </div>
+          <span class="pill">5 subjects · 100 marks each</span>
+        </div>
+        <div class="student-row">
+          <label class="field-label" for="student-name">Student name <span style="font-weight:400;color:#9699aa">(optional)</span></label>
+          <input id="student-name" type="text" maxlength="60" placeholder="e.g. Alex Morgan" autocomplete="name">
+        </div>
+        <div class="subject-list">
+          <div class="subject-header" aria-hidden="true"><span>SUBJECT</span><span>MARKS</span><span>OUT OF</span></div>
+          <div class="subject-row"><label class="subject-name" for="mark-math">Mathematics</label><input id="mark-math" class="mark-input" type="number" min="0" max="100" step="any" placeholder="0–100" aria-label="Mathematics marks"><span class="pill" style="text-align:center">100</span></div>
+          <div class="subject-row"><label class="subject-name" for="mark-science">Science</label><input id="mark-science" class="mark-input" type="number" min="0" max="100" step="any" placeholder="0–100" aria-label="Science marks"><span class="pill" style="text-align:center">100</span></div>
+          <div class="subject-row"><label class="subject-name" for="mark-english">English</label><input id="mark-english" class="mark-input" type="number" min="0" max="100" step="any" placeholder="0–100" aria-label="English marks"><span class="pill" style="text-align:center">100</span></div>
+          <div class="subject-row"><label class="subject-name" for="mark-history">History</label><input id="mark-history" class="mark-input" type="number" min="0" max="100" step="any" placeholder="0–100" aria-label="History marks"><span class="pill" style="text-align:center">100</span></div>
+          <div class="subject-row"><label class="subject-name" for="mark-computing">Computing</label><input id="mark-computing" class="mark-input" type="number" min="0" max="100" step="any" placeholder="0–100" aria-label="Computing marks"><span class="pill" style="text-align:center">100</span></div>
+        </div>
+        <p id="marks-error" class="form-error" role="alert" aria-live="polite"></p>
+        <button id="calculate-marks" class="primary-btn" type="button"><span aria-hidden="true">✦</span> Calculate my result</button>
+        <section id="results" class="results" aria-live="polite" aria-label="Marks result">
+          <div class="result-top"><div><div class="eyebrow" style="font-size:10px;letter-spacing:1px">Your result</div><div id="result-name" class="result-name">Student</div></div><div id="result-grade" class="grade" aria-label="Grade"></div></div>
+          <div class="result-grid">
+            <div class="result-stat"><small>Total marks</small><strong id="result-total"></strong></div>
+            <div class="result-stat"><small>Percentage</small><strong id="result-percent"></strong></div>
+            <div class="result-stat"><small>Average</small><strong id="result-average"></strong></div>
+          </div>
+          <p id="result-message" class="result-message"></p>
+        </section>
+      </section>
+
+      <section class="card calculator" aria-labelledby="calculator-title">
+        <div class="card-head">
+          <div class="card-title">
+            <div class="icon-box" style="background:#e8f8f2" aria-hidden="true">🧮</div>
+            <div><h2 id="calculator-title">Quick calculator</h2><p class="subhead">A handy tool for everyday maths</p></div>
+          </div>
+        </div>
+        <div class="calc-screen" aria-label="Calculator display">
+          <div id="calc-expression" class="calc-expression" aria-live="polite"></div>
+          <div id="calc-display" class="calc-display" role="status" aria-live="polite">0</div>
+        </div>
+        <div class="keypad" aria-label="Calculator keys">
+          <button class="key clear" data-action="clear" aria-label="Clear">AC</button>
+          <button class="key" data-action="backspace" aria-label="Backspace">⌫</button>
+          <button class="key operator" data-action="operator" data-value="%" aria-label="Percent">%</button>
+          <button class="key operator" data-action="operator" data-value="÷" aria-label="Divide">÷</button>
+          <button class="key" data-action="digit" data-value="7">7</button><button class="key" data-action="digit" data-value="8">8</button><button class="key" data-action="digit" data-value="9">9</button><button class="key operator" data-action="operator" data-value="×" aria-label="Multiply">×</button>
+          <button class="key" data-action="digit" data-value="4">4</button><button class="key" data-action="digit" data-value="5">5</button><button class="key" data-action="digit" data-value="6">6</button><button class="key operator" data-action="operator" data-value="−" aria-label="Subtract">−</button>
+          <button class="key" data-action="digit" data-value="1">1</button><button class="key" data-action="digit" data-value="2">2</button><button class="key" data-action="digit" data-value="3">3</button><button class="key operator" data-action="operator" data-value="+" aria-label="Add">+</button>
+          <button class="key zero" data-action="digit" data-value="0">0</button><button class="key" data-action="decimal">.</button><button class="key equals" data-action="equals" aria-label="Equals">=</button>
+        </div>
+        <p class="calc-hint">Tip: you can also use your keyboard</p>
+      </section>
+    </main>
+    <footer>Built for learning · ScoreMate mini project</footer>
+  </div>
+  <script>
+    const subjectInputs = [...document.querySelectorAll('.mark-input')];
+    const errorMessage = document.getElementById('marks-error');
+    const results = document.getElementById('results');
+
+    document.getElementById('calculate-marks').addEventListener('click', () => {
+      const marks = subjectInputs.map(input => input.value.trim());
+      const missingIndex = marks.findIndex(mark => mark === '');
+      if (missingIndex !== -1) {
+        errorMessage.textContent = `Please enter marks for ${subjectInputs[missingIndex].getAttribute('aria-label').replace(' marks', '')}.`;
+        subjectInputs[missingIndex].focus();
+        results.classList.remove('visible');
+        return;
+      }
+      const numbers = marks.map(Number);
+      const invalidIndex = numbers.findIndex(mark => !Number.isFinite(mark) || mark < 0 || mark > 100);
+      if (invalidIndex !== -1) {
+        errorMessage.textContent = 'Each mark must be a number from 0 to 100.';
+        subjectInputs[invalidIndex].focus();
+        results.classList.remove('visible');
+        return;
+      }
+      errorMessage.textContent = '';
+      const total = numbers.reduce((sum, mark) => sum + mark, 0);
+      const percentage = total / numbers.length;
+      const grade = percentage >= 90 ? 'A+' : percentage >= 80 ? 'A' : percentage >= 70 ? 'B' : percentage >= 60 ? 'C' : percentage >= 50 ? 'D' : 'F';
+      const name = document.getElementById('student-name').value.trim();
+      document.getElementById('result-name').textContent = name || 'Your result';
+      document.getElementById('result-grade').textContent = grade;
+      document.getElementById('result-total').textContent = `${total.toLocaleString(undefined, { maximumFractionDigits: 2 })} / 500`;
+      document.getElementById('result-percent').textContent = `${percentage.toFixed(1)}%`;
+      document.getElementById('result-average').textContent = `${percentage.toFixed(1)} / 100`;
+      document.getElementById('result-message').textContent = grade === 'F' ? 'Keep practicing — every step forward counts!' : 'Great effort! Keep up the good work.';
+      results.classList.add('visible');
+    });
+
+    const display = document.getElementById('calc-display');
+    const expression = document.getElementById('calc-expression');
+    let current = '0';
+    let stored = null;
+    let operator = null;
+    let replaceCurrent = false;
+
+    function updateDisplay() { display.textContent = current; }
+    function formatNumber(number) {
+      if (!Number.isFinite(number)) return 'Error';
+      return String(Number(number.toPrecision(10)));
+    }
+    function inputDigit(digit) {
+      if (current === 'Error' || replaceCurrent) { current = digit; replaceCurrent = false; }
+      else if (current === '0') current = digit;
+      else if (current.length < 14) current += digit;
+      updateDisplay();
+    }
+    function chooseOperator(nextOperator) {
+      if (current === 'Error') clearCalculator();
+      const value = Number(current);
+      if (operator && !replaceCurrent) {
+        const result = calculate(stored, value, operator);
+        current = formatNumber(result);
+        updateDisplay();
+        if (current === 'Error') { clearCalculator(); current = 'Error'; updateDisplay(); return; }
+        stored = Number(current);
+      } else stored = value;
+      operator = nextOperator;
+      replaceCurrent = true;
+      expression.textContent = `${formatNumber(stored)} ${operator}`;
+    }
+    function calculate(left, right, operation) {
+      if (operation === '+') return left + right;
+      if (operation === '−') return left - right;
+      if (operation === '×') return left * right;
+      if (operation === '÷') return right === 0 ? NaN : left / right;
+      if (operation === '%') return left * right / 100;
+      return right;
+    }
+    function equals() {
+      if (!operator || stored === null || current === 'Error') return;
+      const left = stored;
+      const right = Number(current);
+      const shownOperator = operator;
+      current = formatNumber(calculate(left, right, shownOperator));
+      expression.textContent = `${formatNumber(left)} ${shownOperator} ${formatNumber(right)} =`;
+      stored = null;
+      operator = null;
+      replaceCurrent = true;
+      updateDisplay();
+    }
+    function clearCalculator() {
+      current = '0'; stored = null; operator = null; replaceCurrent = false;
+      expression.textContent = ''; updateDisplay();
+    }
+    function press(action, value) {
+      if (action === 'digit') inputDigit(value);
+      else if (action === 'decimal') {
+        if (current === 'Error' || replaceCurrent) { current = '0.'; replaceCurrent = false; }
+        else if (!current.includes('.')) current += '.';
+        updateDisplay();
+      } else if (action === 'operator') chooseOperator(value);
+      else if (action === 'equals') equals();
+      else if (action === 'clear') clearCalculator();
+      else if (action === 'backspace') {
+        if (current === 'Error' || replaceCurrent) { current = '0'; replaceCurrent = false; }
+        else current = current.length > 1 ? current.slice(0, -1) : '0';
+        updateDisplay();
+      }
+    }
+    document.querySelector('.keypad').addEventListener('click', event => {
+      const button = event.target.closest('button[data-action]');
+      if (button) press(button.dataset.action, button.dataset.value);
+    });
+    document.addEventListener('keydown', event => {
+      if (/^[0-9]$/.test(event.key)) press('digit', event.key);
+      else if (event.key === '.') press('decimal');
+      else if (event.key === '+') press('operator', '+');
+      else if (event.key === '-') press('operator', '−');
+      else if (event.key === '*') press('operator', '×');
+      else if (event.key === '/') { event.preventDefault(); press('operator', '÷'); }
+      else if (event.key === '%') press('operator', '%');
+      else if (event.key === 'Enter' || event.key === '=') { event.preventDefault(); press('equals'); }
+      else if (event.key === 'Backspace') press('backspace');
+      else if (event.key === 'Escape') press('clear');
+    });
+  </script>
+</body>
+</html>
